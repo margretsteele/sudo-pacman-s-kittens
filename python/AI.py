@@ -6,11 +6,11 @@ class AI(BaseAI):
   """The class implementing gameplay logic."""
   @staticmethod
   def username():
-    return "Shell AI"
+    return "sudo-pacman-s-kittens"
 
   @staticmethod
   def password():
-    return "password"
+    return "k7ttZr"
 
   ##This function is called once, before your first turn
   def init(self):
