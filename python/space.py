@@ -111,6 +111,8 @@ class space():
       for target in enemyships:
         if ship.attacksLeft > 0:
           ship.attack(target)
+    if ship.health <= ship.maxHealth * .1:
+      self.mineLogic(ship)
 
   def mineLayerLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
