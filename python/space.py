@@ -72,8 +72,6 @@ class space():
             else:
               break
           break
-
-    print "Done spawning, " + str(energy_spent) + " spent"
     self.populate()
 
     for ship in self.ourShips:
