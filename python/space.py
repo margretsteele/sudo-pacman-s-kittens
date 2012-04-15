@@ -89,6 +89,9 @@ class space():
           break
     self.populate()
 
+    for mine in self.ourMines:
+      current = self.ourMines[mine]
+      self.moveGen[current.getType()](current)
     for ship in self.ourShips:
       current = self.ourShips[ship]
       self.moveGen[current.getType()](current)
@@ -112,9 +115,11 @@ class space():
 
   def attackShipLogic(self, ship):
     target = self.acquireTarget()
-    x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft / 2)
-    if ship.x != x or ship.y != y:
-      ship.move(x, y)
+
+    if target not in self.shipsInRange(ship):
+      x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft / 2)
+      if ship.x != x or ship.y != y:
+        ship.move(x, y)
 
     if target not in self.shipsInRange(ship):
       x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft)
