@@ -12,6 +12,7 @@ class space():
 
     self.ai         = ai
     self.ourShips   = dict()
+    self.ourMines   = dict()
     self.enemyShips = dict()
     self.enemyMines = dict()
     self.shipTypes  = self.ai.shipTypes
@@ -42,8 +43,10 @@ class space():
   #populates board representation
   def populate(self):
     for ship in self.ships:
-      if self.isShipMine(ship):
+      if self.isShipMine(ship) and ship.getType() != "Mine":
         self.ourShips[(ship.x, ship.y)] = ship
+      elif self.isShipMine(ship) and ship.getType() == "Mine":
+        self.ourMines[(ship.x, ship.y)] = ship
       elif ship.getType() != "Mine":
         self.enemyShips[(ship.x, ship.y)] = ship
       else:
@@ -114,11 +117,11 @@ class space():
     if ship.x != x or ship.y != y:
       ship.move(x, y)
 
-    if ship.attacksLeft > 0:
-      if random.choice([1, 2]) == 1:
+    if ship.attacksLeft > 0 and not (x, y) in self.ourMines:
+      if random.choice([1, 2, 3]) == 1:
         ship.attack(theirGate)
-    #else:
-    #  self.mineLogic(ship)
+    else:
+      self.mineLogic(ship)
 
   def mineLogic(self, ship):
     for enemyShip in self.enemyShips:
