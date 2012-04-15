@@ -113,11 +113,12 @@ class space():
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
+
     if ship.attacksLeft > 0:
       if random.choice([1, 2]) == 1:
         ship.attack(theirGate)
-    else:
-      self.mineLogic(ship)
+    #else:
+    #  self.mineLogic(ship)
 
   def mineLogic(self, ship):
     for enemyShip in self.enemyShips:
