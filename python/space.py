@@ -19,7 +19,7 @@ class space():
     self.players    = self.ai.players
     self.ships      = self.ai.ships
     
-    self.moveGen    = { 'EMP'              : self.empLogic,
+    self.moveGen    = { 'EMP'              : self.mineLayerLogic,
                         'Warp Gate'        : self.warpGateLogic,
                         'Battleship'       : self.attackShipLogic,
                         'Bomber'           : self.attackShipLogic,
@@ -54,14 +54,24 @@ class space():
 
   #returns all the valid moves of each piece
   def getStrategy(self):
-    ship_preferences = ["Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
-    #ship_preferences = ["Weapons Platform", "Bomber", "Stealth", "Intercepter", "Battleship", "Support", "Mine Layer", "Cruiser", "Juggernaut", "EMP"]
+
+    avail_types = []
+    for shipt in self.shipTypes:
+      avail_types.append(shipt.type)
+
+    if "Mine Layer" in avail_types and "EMP" in avail_types:
+      ship_preferences = ["EMP", "Mine Layer", "Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter" ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [4, 18, 1, 2, 2, 9, 18, 2, 2, 18]) }
+    elif "Juggernaut" not in avail_types and "Cruiser" not in avail_types and ("Bomber" in avail_types or "Intercepter" in avail_types):
+      ship_preferences = ["Bomber", "Stealth", "Mine Layer", "Intercepter", "Weapons Platform", "EMP", "Battleship", "Support", "Cruiser", "Juggernaut", ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [25, 10, 3, 25, 1, 1, 1, 1, 1, 1]) }
+    else:
+      ship_preferences = ["Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 9, 18, 2, 2, 18, 4, 9]) }
 
     energy_spent = 0
     ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }
-    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 9, 18, 2, 2, 18, 4, 9]) }
-    #ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 20, 20, 20, 0, 0, 9, 0, 9, 9]) }
-
+    
     #Warp in some ships
     for pref in ship_preferences:
       for shipType in self.shipTypes:
