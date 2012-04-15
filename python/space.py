@@ -55,7 +55,7 @@ class space():
 
     energy_spent = 0
     ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0]) }
-    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 1, 2, 5, 9, 9, 9]) }
+    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 2, 9, 9, 9, 9]) }
 
     #Warp in some ships
     for pref in ship_preferences:
@@ -63,15 +63,7 @@ class space():
         if shipType.type == pref:
           while energy_spent < self.ai.players[self.ai.playerID].energy:
             if shipType.cost <= self.ai.players[self.ai.playerID].energy:
-              if shipType.type == "Battleship" and ships_owned["Battleship"] > 0:
-                break
-              if shipType.type == "Support" and ships_owned["Support"] > 1:
-                break
-              if shipType.type == "EMP" and ships_owned["EMP"] > 0:
-                break
-              if shipType.type == "Mine Layer" and ships_owned["Mine Layer"] > 1:
-                break
-              if shipType.type == "Weapons Platform" and ships_owned["Weapons Platform"] > 0:
+              if ships_owned[shipType.type] >= ship_limit[shipType.type]:
                 break
 
               ships_owned[shipType.type] += 1
