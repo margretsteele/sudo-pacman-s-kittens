@@ -54,14 +54,14 @@ class space():
     ship_preferences = ["Battleship", "Support", "Weapons Platform", "Mine Layer", "Cruiser", "Stealth", "Bomber", "Juggernaut", "Intercepter", "EMP"]
 
     energy_spent = 0
-    ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0]) }
-    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 2, 9, 9, 9, 9]) }
+    ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }
+    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 2, 9, 9, 9, 9, 9, 9]) }
 
     #Warp in some ships
     for pref in ship_preferences:
       for shipType in self.shipTypes:
         if shipType.type == pref:
-          while energy_spent < self.ai.players[self.ai.playerID].energy:
+          while energy_spent <= self.ai.players[self.ai.playerID].energy:
             if shipType.cost <= self.ai.players[self.ai.playerID].energy:
               if ships_owned[shipType.type] >= ship_limit[shipType.type]:
                 break
@@ -71,7 +71,9 @@ class space():
               energy_spent += shipType.cost
             else:
               break
+          break
 
+    print "Done spawning, " + str(energy_spent) + " spent"
     self.populate()
 
     for ship in self.ourShips:
