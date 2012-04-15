@@ -60,11 +60,18 @@ class space():
       avail_types.append(shipt.type)
 
     if "Mine Layer" in avail_types and "EMP" in avail_types:
-      ship_preferences = ["EMP", "Mine Layer", "Weapons Platform", "Battleship", "Support", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter" ]
-      ship_limit  = { key:value for key, value in zip(ship_preferences, [4, 18, 2, 1, 2, 9, 18, 2, 2, 18]) }
+      ship_preferences = ["Stealth", "EMP", "Mine Layer", "Weapons Platform", "Battleship", "Support", "Bomber", "Cruiser", "Juggernaut", "Intercepter" ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 3, 18, 2, 1, 2, 18, 2, 2, 18]) }
     elif "Juggernaut" not in avail_types and "Cruiser" not in avail_types and ("Bomber" in avail_types or "Intercepter" in avail_types):
       ship_preferences = ["Bomber", "Stealth", "Mine Layer", "Intercepter", "Weapons Platform", "EMP", "Battleship", "Support", "Cruiser", "Juggernaut", ]
       ship_limit  = { key:value for key, value in zip(ship_preferences, [25, 10, 3, 25, 1, 1, 1, 1, 1, 1]) }
+    elif "Battleship" in avail_types and "Support" in avail_types:
+      ship_preferences = ["Battleship", "Support", "Bomber", "Stealth", "Mine Layer", "Intercepter", "Weapons Platform", "EMP", "Cruiser", "Juggernaut", ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 3, 2, 2, 1, 0, 0, 1, 1, 1]) }
+    elif "Weapons Platform" in avail_types and "Support" in avail_types:
+      ship_preferences = ["Weapons Platform", "Support", "Bomber", "Stealth", "Mine Layer", "Intercepter", "Battleship", "EMP", "Cruiser", "Juggernaut", ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [2, 6, 2, 2, 1, 0, 0, 1, 1, 1]) }
+      self.moveGen['Support'] = self.attackShipLogic
     else:
       ship_preferences = ["Cruiser", "Support", "Weapons Platform", "Stealth", "Battleship", "Bomber", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
       ship_limit  = { key:value for key, value in zip(ship_preferences, [3, 2, 2, 9, 1, 2, 2, 18, 4, 9]) }
@@ -138,6 +145,7 @@ class space():
           ship.attack(eship)
       if not enemyships:
         break
+
     if ship.health <= ship.maxHealth * .1:
       self.mineLogic(ship)
 
@@ -220,13 +228,22 @@ class space():
     return ships
 
   def acquireTarget(self):
-    shortest_distance = 10000
+    if len(self.enemyShips) > len(self.ourShips):
+      best_val = 10000
+    else:
+      best_val = -1000
 
     for current in self.enemyShips:
       enemyShip = self.enemyShips[current]
-      if self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y) < shortest_distance:
-        shortest_distance = self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y)
-        best_target = enemyShip
+
+      if len(self.enemyShips) > len(self.ourShips):
+        if self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y) < best_val:
+          best_val = self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y)
+          best_target = enemyShip
+      else:
+        if enemyShip.cost > best_val:
+          best_val = enemyShip.cost
+          best_target = enemyShip
 
     return best_target
 
