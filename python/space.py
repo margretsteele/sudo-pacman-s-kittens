@@ -99,18 +99,22 @@ class space():
       ship.move(x, y)
 
   def attackShipLogic(self, ship):
-    x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
+    target = self.acquireTarget()
+    x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0:
+    while ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
-      for target in enemyships:
-        if target.type != "Warp Gate":
-          ship.attack(target)
-          break
-      for target in enemyships:
+      if target in enemyships:
+        ship.attack(target)
+      for eship in enemyships:
+        if eship.type != "Warp Gate" and ship.attacksLeft > 0:
+          ship.attack(eship)
+      for eship in enemyships:
         if ship.attacksLeft > 0:
-          ship.attack(target)
+          ship.attack(eship)
+      if not enemyships:
+        break
     if ship.health <= ship.maxHealth * .1:
       self.mineLogic(ship)
 
@@ -170,8 +174,16 @@ class space():
     
     return ships
 
+  def acquireTarget(self):
+    shortest_distance = 10000
 
+    for current in self.enemyShips:
+      enemyShip = self.enemyShips[current]
+      if self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y) < shortest_distance:
+        shortest_distance = self.ai.distance(ourGate.x, ourGate.y, enemyShip.x, enemyShip.y)
+        best_target = enemyShip
 
+    return best_target
 
 
 
