@@ -51,31 +51,34 @@ class space():
 
   #returns all the valid moves of each piece
   def getStrategy(self):
-    ship_preferences = ["Battleship", "Support", "Cruiser", "Stealth", "Bomber", "Juggernaut", "Intercepter", "EMP"]
+    ship_preferences = ["Battleship", "Support", "Weapons Platform", "Mine Layer", "Cruiser", "Stealth", "Bomber", "Juggernaut", "Intercepter", "EMP"]
+
     energy_spent = 0
+    ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0]) }
+    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 1, 2, 5, 9, 9, 9]) }
 
-    supports = 0
-
+    #Warp in some ships
     for pref in ship_preferences:
       for shipType in self.shipTypes:
         if shipType.type == pref:
           while energy_spent < self.ai.players[self.ai.playerID].energy:
             if shipType.cost <= self.ai.players[self.ai.playerID].energy:
+              if shipType.type == "Battleship" and ships_owned["Battleship"] > 0:
+                break
+              if shipType.type == "Support" and ships_owned["Support"] > 1:
+                break
+              if shipType.type == "EMP" and ships_owned["EMP"] > 0:
+                break
+              if shipType.type == "Mine Layer" and ships_owned["Mine Layer"] > 1:
+                break
+              if shipType.type == "Weapons Platform" and ships_owned["Weapons Platform"] > 0:
+                break
+
+              ships_owned[shipType.type] += 1
               shipType.warpIn(ourGate.x, ourGate.y)
               energy_spent += shipType.cost
-              if shipType.type == "Battleship":	
-                break
-              if shipType.type == "Support":
-                supports += 1
-                if supports == 2:
-                  break
             else:
               break
-    
-    #Warp in some ships
-    for shipType in self.shipTypes:
-      if shipType.cost <= self.players[self.ai.playerID].energy:
-        shipType.warpIn(ourGate.x,ourGate.y)
 
     self.populate()
 
