@@ -170,6 +170,8 @@ class space():
     if ship.x != x or ship.y != y:
       ship.move(x, y)
     if ship.attacksLeft > 0:
+      ship.attack(self.acquireTarget())
+      return
       for target in enemyships:
         if target.type == "Weapons Platform":
           if ship.attacksLeft > 0:
