@@ -44,21 +44,23 @@ class space():
   def populate(self):
     for ship in self.ships:
       if self.isShipMine(ship) and ship.getType() != "Mine":
-        self.ourShips[(ship.x, ship.y)] = ship
+        self.ourShips[ship.id] = ship
       elif self.isShipMine(ship) and ship.getType() == "Mine":
-        self.ourMines[(ship.x, ship.y)] = ship
+        self.ourMines[ship.id] = ship
       elif ship.getType() != "Mine":
-        self.enemyShips[(ship.x, ship.y)] = ship
+        self.enemyShips[ship.id] = ship
       else:
-        self.enemyMines[(ship.x, ship.y)] = ship
+        self.enemyMines[ship.id] = ship
 
   #returns all the valid moves of each piece
   def getStrategy(self):
-    ship_preferences = ["Battleship", "Support", "Weapons Platform", "Mine Layer", "Cruiser", "Stealth", "Bomber", "Juggernaut", "Intercepter", "EMP"]
+    ship_preferences = ["Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
+    #ship_preferences = ["Weapons Platform", "Bomber", "Stealth", "Intercepter", "Battleship", "Support", "Mine Layer", "Cruiser", "Juggernaut", "EMP"]
 
     energy_spent = 0
     ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }
-    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 2, 9, 9, 9, 9, 9, 9]) }
+    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 9, 18, 2, 2, 18, 4, 9]) }
+    #ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 20, 20, 20, 0, 0, 9, 0, 9, 9]) }
 
     #Warp in some ships
     for pref in ship_preferences:
@@ -148,6 +150,11 @@ class space():
       ship.move(x, y)
     if ship.attacksLeft > 0:
       for target in enemyships:
+        if target.type == "Weapons Platform":
+          if ship.attacksLeft > 0:
+            ship.attack(target)
+            break
+      for target in enemyships:
         if target.type == "Support":
           if ship.attacksLeft > 0:
             ship.attack(target)
@@ -158,7 +165,7 @@ class space():
             ship.attack(target)
 
   def isEnemyShipInRange(self, ship, enemyShip):
-    return(self.ai.distance(ship.x, ship.y, enemyShip.x, enemyShip.y) < ship.range)
+    return(self.ai.distance(ship.x, ship.y, enemyShip.x, enemyShip.y) <= ship.range)
 
   def isShipMine(self, ship):
     return(ship.getOwner() == self.ai.playerID)
