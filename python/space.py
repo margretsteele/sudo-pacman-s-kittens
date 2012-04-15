@@ -13,6 +13,7 @@ class space():
     self.ai         = ai
     self.ourShips   = dict()
     self.enemyShips = dict()
+    self.enemyMines = dict()
     self.shipTypes  = self.ai.shipTypes
     self.players    = self.ai.players
     self.ships      = self.ai.ships
@@ -43,23 +44,31 @@ class space():
     for ship in self.ships:
       if self.isShipMine(ship):
         self.ourShips[(ship.x, ship.y)] = ship
-      else:
+      elif ship.getType() != "Mine":
         self.enemyShips[(ship.x, ship.y)] = ship
+      else:
+        self.enemyMines[(ship.x, ship.y)] = ship
 
   #returns all the valid moves of each piece
   def getStrategy(self):
-    ship_preferences = ["Battleship", "Support", "Cruiser", "Stealth", "EMP", "Bomber", "Juggernaut", "Intercepter"]
+    ship_preferences = ["Battleship", "Support", "Cruiser", "Stealth", "Bomber", "Juggernaut", "Intercepter", "EMP"]
     energy_spent = 0
+
+    supports = 0
 
     for pref in ship_preferences:
       for shipType in self.shipTypes:
         if shipType.type == pref:
           while energy_spent < self.ai.players[self.ai.playerID].energy:
-            if  shipType.cost <= self.ai.players[self.ai.playerID].energy:
+            if shipType.cost <= self.ai.players[self.ai.playerID].energy:
               shipType.warpIn(ourGate.x, ourGate.y)
               energy_spent += shipType.cost
-              if shipType.type == "Battleship":
+              if shipType.type == "Battleship":	
                 break
+              if shipType.type == "Support":
+                supports += 1
+                if supports == 2:
+                  break
             else:
               break
     
@@ -95,66 +104,71 @@ class space():
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
-          if ship.attacksLeft > 0:
-            ship.attack(target)
+          ship.attack(target)
+          break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def bomberLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
-          if ship.attacksLeft > 0:
-            ship.attack(target)
+          ship.attack(target)
+          break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def cruiserLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
-          if ship.attacksLeft > 0:
-            ship.attack(target)
+          ship.attack(target)
+          break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def interceptorLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
-          if ship.attacksLeft > 0:
-            ship.attack(target)
+          ship.attack(target)
+          break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def juggernautLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
-          if ship.attacksLeft > 0:
-            ship.attack(target)
+          ship.attack(target)
+          break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def mineLayerLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
@@ -180,14 +194,16 @@ class space():
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
-    if ship.attacksLeft > 0 and self.isEnemyShipInRange(ship, theirGate):
-      ship.attack(theirGate)
-    elif ship.attacksLeft > 0:
+    if ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       for target in enemyships:
         if target.type != "Warp Gate":
           if ship.attacksLeft > 0:
             ship.attack(target)
+            break
+      for target in enemyships:
+        if ship.attacksLeft > 0:
+          ship.attack(target)
 
   def supportLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, ourGate.x, ourGate.y, ship.movementLeft)
@@ -222,6 +238,9 @@ class space():
       enemyShip = self.enemyShips[current]
       if self.isEnemyShipInRange(ship, enemyShip):
         ships.append(enemyShip)
+
+    ships.sort(reverse=True, key=lambda x: x.cost)
+    
     return ships
 
 
