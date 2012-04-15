@@ -55,6 +55,7 @@ class space():
 
     energy_spent = 0
     ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0]) }
+    ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 1, 2, 5, 9, 9, 9]) }
 
     #Warp in some ships
     for pref in ship_preferences:
