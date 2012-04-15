@@ -60,14 +60,14 @@ class space():
       avail_types.append(shipt.type)
 
     if "Mine Layer" in avail_types and "EMP" in avail_types:
-      ship_preferences = ["EMP", "Mine Layer", "Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter" ]
-      ship_limit  = { key:value for key, value in zip(ship_preferences, [4, 18, 1, 2, 2, 9, 18, 2, 2, 18]) }
+      ship_preferences = ["EMP", "Mine Layer", "Weapons Platform", "Battleship", "Support", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter" ]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [4, 18, 2, 1, 2, 9, 18, 2, 2, 18]) }
     elif "Juggernaut" not in avail_types and "Cruiser" not in avail_types and ("Bomber" in avail_types or "Intercepter" in avail_types):
       ship_preferences = ["Bomber", "Stealth", "Mine Layer", "Intercepter", "Weapons Platform", "EMP", "Battleship", "Support", "Cruiser", "Juggernaut", ]
       ship_limit  = { key:value for key, value in zip(ship_preferences, [25, 10, 3, 25, 1, 1, 1, 1, 1, 1]) }
     else:
-      ship_preferences = ["Battleship", "Support", "Weapons Platform", "Stealth", "Bomber", "Cruiser", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
-      ship_limit  = { key:value for key, value in zip(ship_preferences, [1, 2, 2, 9, 18, 2, 2, 18, 4, 9]) }
+      ship_preferences = ["Cruiser", "Support", "Weapons Platform", "Stealth", "Battleship", "Bomber", "Juggernaut", "Intercepter", "EMP", "Mine Layer"]
+      ship_limit  = { key:value for key, value in zip(ship_preferences, [3, 2, 2, 9, 1, 2, 2, 18, 4, 9]) }
 
     energy_spent = 0
     ships_owned = { key:value for key, value in zip(ship_preferences, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }
@@ -112,9 +112,15 @@ class space():
 
   def attackShipLogic(self, ship):
     target = self.acquireTarget()
-    x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft)
+    x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft / 2)
     if ship.x != x or ship.y != y:
       ship.move(x, y)
+
+    if target not in self.shipsInRange(ship):
+      x,y = self.ai.pointOnLine(ship.x, ship.y, target.x, target.y, ship.movementLeft)
+      if ship.x != x or ship.y != y:
+        ship.move(x, y)
+
     while ship.attacksLeft > 0:
       enemyships = self.shipsInRange(ship)
       if target in enemyships:
@@ -129,6 +135,10 @@ class space():
         break
     if ship.health <= ship.maxHealth * .1:
       self.mineLogic(ship)
+
+    x,y = self.ai.pointOnLine(ship.x, ship.y, ourGate.x, ourGate.y, ship.movementLeft)
+    if ship.x != x or ship.y != y:
+      ship.move(x, y)
 
     enemyships = self.shipsInRange(ship)
     total_cost = 0
