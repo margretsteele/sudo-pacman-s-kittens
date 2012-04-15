@@ -160,7 +160,7 @@ class space():
       if self.isEnemyShipInRange(ship, enemyShip):
         ships.append(enemyShip)
 
-    ships.sort(reverse=True, key=lambda x: x.cost)
+    ships.sort(reverse=False, key=lambda x: x.health)
     
     return ships
 
