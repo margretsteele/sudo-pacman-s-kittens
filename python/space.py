@@ -120,6 +120,17 @@ class space():
     if ship.health <= ship.maxHealth * .1:
       self.mineLogic(ship)
 
+    enemyships = self.shipsInRange(ship)
+    total_cost = 0
+    total_damage = 0
+    for eship in enemyships:
+      total_damage += eship.damage
+      if ship.selfDestructDamage >= eship.health:
+        total_cost += ship.cost
+
+    if total_damage >= ship.health or total_cost >= ship.cost * 2:
+        ship.selfDestruct()
+
   def mineLayerLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, theirGate.x, theirGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
@@ -141,7 +152,7 @@ class space():
   def supportLogic(self, ship):
     x,y = self.ai.pointOnLine(ship.x, ship.y, ourGate.x, ourGate.y, ship.movementLeft)
     if ship.x != x or ship.y != y:
-      ship.move(x, y)
+      ship.move(x, y) 
 
   def weaponsPlatformLogic(self, ship):
     enemyships = self.shipsInRange(ship)
